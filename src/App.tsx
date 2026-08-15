@@ -1,112 +1,63 @@
 import { ChangeEvent, FormEvent, useEffect, useMemo, useState } from "react";
 import {
-  Archive,
-  ArrowLeft,
-  ArrowRight,
-  ArrowSquareOut,
-  Check,
-  CheckCircle,
-  Copy,
-  Eye,
-  EyeSlash,
-  Gift,
-  Link,
-  LockKey,
-  Package,
-  PencilSimple,
-  Plus,
-  Globe,
-  ShareNetwork,
-  ShoppingBag,
-  Sparkle,
-  Trash,
-  UploadSimple,
-  WarningCircle,
-  X,
+  ArchiveIcon,
+  ArrowLeftIcon,
+  ArrowRightIcon,
+  ArrowSquareOutIcon,
+  CheckIcon,
+  CheckCircleIcon,
+  CopyIcon,
+  EyeIcon,
+  EyeSlashIcon,
+  GiftIcon,
+  LinkIcon,
+  LockKeyIcon,
+  PackageIcon,
+  PencilSimpleIcon,
+  PlusIcon,
+  GlobeIcon,
+  ShareNetworkIcon,
+  ShoppingBagIcon,
+  SparkleIcon,
+  TrashIcon,
+  UploadSimpleIcon,
+  WarningCircleIcon,
+  XIcon,
 } from "@phosphor-icons/react";
-import dressImage from "../images/samples/dress.jpeg";
 import type { RegistryVisibility } from "./domain/types";
 
-type ItemStatus = "available" | "reserved" | "purchased" | "unavailable" | "archived";
-type Screen = "home" | "owner" | "shared";
-type AddStep = "source" | "details";
-type AddMode = "url" | "manual";
+import type {
+  ItemStatus,
+  Screen,
+  AddMode,
+  AddStep,
+  WishlistItem,
+  WishlistRegistry
+} from "./domain/types";
 
-export type WishlistItem = {
-  id: string;
-  title: string;
-  image: string;
-  retailer: string;
-  price: string;
-  url: string;
-  size: string;
-  color: string;
-  model: string;
-  quantity: number;
-  category: string;
-  needType: string;
-  priority: string;
-  notes: string;
-  availabilityNote: string;
-  status: ItemStatus;
-};
-
-type WishlistRegistry = {
-  id: string;
-  name: string;
-  description: string;
-  visibility: RegistryVisibility;
-  image: string;
-  items: WishlistItem[];
-};
-
-const SAMPLE_URL = "https://www.freepeople.com/shop/in-this-groove-mini-slip/?color=237&countryCode=US&epik=dj0yJnU9MklaOWJlTHlyZDBXdmZLSzJFQTVEVmptbDEyMlRoMWsmcD0xJm49Y0s2RFJzaWRxdmttVEZhSmlpZEZhZyZ0PUFBQUFBR3AyaEJz&inventoryCountry=US&p_adgroup=2680088914411&p_adid=4260609633074&p_campaign=USCORE_26_PERFORMANCEPLUS_SHOPPING_LOW_FEED&p_campaignid=626757599107&p_keyword=&p_keywordid=0&p_prodgroupid=4672924418248&p_product=96464631&pp=0&utm_campaign=USCORE_26_PERFORMANCEPLUS_SHOPPING_LOW_FEED&utm_content=US_PROSPECTING-PERFORMANCEPLUS&utm_medium=paid_social&utm_source=Pinterest&utm_term=4260609633074&type=REGULAR&size=M&quantity=1";
-
-const sampleItem: WishlistItem = {
-  id: "groove-slip",
-  title: "In This Groove Mini Slip",
-  image: dressImage,
-  retailer: "Free People",
-  price: "$98.00",
-  url: SAMPLE_URL,
-  size: "M",
-  color: "Mint Tea",
-  model: "Style 96464631",
-  quantity: 1,
-  category: "Clothing",
-  needType: "Want",
-  priority: "High",
-  notes: "The soft green color, please. This would be lovely for summer dinners.",
-  availabilityNote: "In stock when saved",
-  status: "available",
-};
-
-const initialRegistry: WishlistRegistry = {
-  id: "fashion",
-  name: "Fashion",
-  description: "Pieces I’d love to wear and keep for years.",
-  visibility: "private",
-  image: dressImage,
-  items: [sampleItem],
-};
+// Sample data for testing and development
+import {
+  TEST_URL,
+  TEST_IMAGE,
+  testItem,
+  testRegistry
+} from "../tests/sample/sampleDetails";
 
 const emptyDraft = (): WishlistItem => ({
-  ...sampleItem,
+  ...testItem,
   id: `item-${Date.now()}`,
-  image: "",
+  image: TEST_IMAGE,
   title: "",
   retailer: "",
   price: "",
   url: "",
   size: "",
   color: "",
-  model: "",
   quantity: 1,
   category: "",
   needType: "Want",
   priority: "Medium",
   notes: "",
-  availabilityNote: "",
   status: "available",
 });
 
@@ -142,7 +93,7 @@ function Toggle({ checked, onChange, label }: { checked: boolean; onChange: (val
 }
 
 function StatusBadge({ status }: { status: ItemStatus }) {
-  const Icon = status === "purchased" ? CheckCircle : status === "reserved" ? Gift : status === "unavailable" ? WarningCircle : status === "archived" ? Archive : Sparkle;
+  const Icon = status === "purchased" ? CheckCircleIcon : status === "reserved" ? GiftIcon : status === "unavailable" ? WarningCircleIcon : status === "archived" ? ArchiveIcon : SparkleIcon;
   return (
     <span className={`status-badge status-${status}`}>
       <Icon size={15} weight="bold" aria-hidden="true" />
@@ -158,7 +109,7 @@ function ProductImage({ item }: { item: WishlistItem }) {
         <img src={item.image} alt={`${item.title} in ${item.color}`} className="product-image" />
       ) : (
         <div className="product-image-empty" aria-label="Product image not added">
-          <Package size={34} aria-hidden="true" />
+          <PackageIcon size={34} aria-hidden="true" />
           <span>Image pending</span>
         </div>
       )}
@@ -201,17 +152,16 @@ export function OwnerCard({
         <p className="item-notes">“{item.notes}”</p>
         <div className="card-meta">
           <span>{item.needType}</span>
-          <span>{item.availabilityNote}</span>
         </div>
         {surpriseHidden && (
-          <p className="surprise-note"><EyeSlash size={17} aria-hidden="true" /> Gift activity is hidden to keep the surprise.</p>
+          <p className="surprise-note"><EyeSlashIcon size={17} aria-hidden="true" /> Gift activity is hidden to keep the surprise.</p>
         )}
         <div className="card-actions">
           <a className="button button-secondary" href={item.url} target="_blank" rel="noreferrer">
-            Go to store <ArrowSquareOut size={18} aria-hidden="true" />
+            Go to store <ArrowSquareOutIcon size={18} aria-hidden="true" />
           </a>
           <button className="card-edit-button" type="button" onClick={onEdit} aria-label="Edit item details" title="Edit item details">
-            <PencilSimple size={21} aria-hidden="true" />
+            <PencilSimpleIcon size={21} aria-hidden="true" />
           </button>
         </div>
       </div>
@@ -236,29 +186,28 @@ export function SharedCard({ item, onReserve, onPurchase, onRelease }: { item: W
         <dl className="detail-grid">
           <div><dt>Color</dt><dd>{item.color}</dd></div>
           <div><dt>Size</dt><dd>{item.size}</dd></div>
-          <div><dt>Model</dt><dd>{item.model}</dd></div>
           <div><dt>Quantity</dt><dd>{item.quantity}</dd></div>
         </dl>
         <p className="item-notes">“{item.notes}”</p>
         <div className="shared-actions">
           {item.status === "available" && (
             <button className="button button-primary" type="button" onClick={onReserve}>
-              <Gift size={19} weight="bold" aria-hidden="true" /> Reserve this gift
+              <GiftIcon size={19} weight="bold" aria-hidden="true" /> Reserve this gift
             </button>
           )}
           {item.status === "reserved" && (
             <>
               <button className="button button-primary" type="button" onClick={onPurchase}>
-                <ShoppingBag size={19} weight="bold" aria-hidden="true" /> Mark as purchased
+                <ShoppingBagIcon size={19} weight="bold" aria-hidden="true" /> Mark as purchased
               </button>
               <button className="button button-quiet" type="button" onClick={onRelease}>Release reservation</button>
             </>
           )}
           {item.status === "purchased" && (
-            <div className="purchase-confirmed"><CheckCircle size={21} weight="fill" aria-hidden="true" /> Purchased — thank you!</div>
+            <div className="purchase-confirmed"><CheckCircleIcon size={21} weight="fill" aria-hidden="true" /> Purchased — thank you!</div>
           )}
           <a className="button button-secondary" href={item.url} target="_blank" rel="noreferrer">
-            Go to store <ArrowSquareOut size={18} aria-hidden="true" />
+            Go to store <ArrowSquareOutIcon size={18} aria-hidden="true" />
           </a>
         </div>
       </div>
@@ -303,16 +252,16 @@ export function ItemModal({
 }) {
   const [step, setStep] = useState<AddStep>(editing ? "details" : "source");
   const [mode, setMode] = useState<AddMode>("url");
-  const [url, setUrl] = useState(SAMPLE_URL);
+  const [url, setUrl] = useState(TEST_URL);
   const [loading, setLoading] = useState(false);
-  const [draft, setDraft] = useState<WishlistItem>(initialItem ?? sampleItem);
+  const [draft, setDraft] = useState<WishlistItem>(initialItem ?? testItem);
 
   useEffect(() => {
     if (!open) return;
     setStep(editing ? "details" : "source");
     setMode("url");
-    setUrl(editing ? initialItem?.url ?? SAMPLE_URL : SAMPLE_URL);
-    setDraft(initialItem ?? sampleItem);
+    setUrl(editing ? initialItem?.url ?? TEST_URL : TEST_URL);
+    setDraft(initialItem ?? testItem);
   }, [open, editing, initialItem]);
 
   useEffect(() => {
@@ -332,7 +281,7 @@ export function ItemModal({
     }
     setLoading(true);
     window.setTimeout(() => {
-      setDraft({ ...sampleItem, id: `item-${Date.now()}`, url });
+      setDraft({ ...testItem, id: `item-${Date.now()}`, url });
       setLoading(false);
       setStep("details");
     }, 650);
@@ -362,15 +311,15 @@ export function ItemModal({
   return (
     <div className="modal-backdrop" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
       <section className={`modal ${step === "details" ? "modal-wide" : ""}`} role="dialog" aria-modal="true" aria-labelledby="item-modal-title">
-        <IconButton label="Close" onClick={onClose}><X size={21} aria-hidden="true" /></IconButton>
+        <IconButton label="Close" onClick={onClose}><XIcon size={21} aria-hidden="true" /></IconButton>
         {step === "source" ? (
           <div className="modal-content source-step">
             <p className="eyebrow">Add to Fashion</p>
             <h2 id="item-modal-title">New item</h2>
             <p className="modal-intro">Paste a product link or start with a blank item. You can adjust every detail before saving.</p>
             <div className="source-tabs" role="tablist" aria-label="Item source">
-              <button className={mode === "url" ? "active" : ""} type="button" role="tab" aria-selected={mode === "url"} onClick={() => setMode("url")}><Link size={18} aria-hidden="true" /> From a link</button>
-              <button className={mode === "manual" ? "active" : ""} type="button" role="tab" aria-selected={mode === "manual"} onClick={() => setMode("manual")}><PencilSimple size={18} aria-hidden="true" /> Enter manually</button>
+              <button className={mode === "url" ? "active" : ""} type="button" role="tab" aria-selected={mode === "url"} onClick={() => setMode("url")}><LinkIcon size={18} aria-hidden="true" /> From a link</button>
+              <button className={mode === "manual" ? "active" : ""} type="button" role="tab" aria-selected={mode === "manual"} onClick={() => setMode("manual")}><PencilSimpleIcon size={18} aria-hidden="true" /> Enter manually</button>
             </div>
             {mode === "url" ? (
               <label className="field url-field">
@@ -379,7 +328,7 @@ export function ItemModal({
                 <small>We’ll create an editable draft from this link. The original URL is always kept.</small>
               </label>
             ) : (
-              <div className="manual-callout"><Package size={26} aria-hidden="true" /><div><strong>Start from scratch</strong><span>Add the title, variant, notes, and store details yourself.</span></div></div>
+              <div className="manual-callout"><PackageIcon size={26} aria-hidden="true" /><div><strong>Start from scratch</strong><span>Add the title, variant, notes, and store details yourself.</span></div></div>
             )}
             <div className="modal-actions">
               <button className="button button-quiet" type="button" onClick={onClose}>Cancel</button>
@@ -403,10 +352,10 @@ export function ItemModal({
                   {draft.image ? (
                     <img src={draft.image} alt="Preview of the requested product" />
                   ) : (
-                    <div className="details-preview-empty"><Package size={30} aria-hidden="true" /><span>No image parsed</span></div>
+                    <div className="details-preview-empty"><PackageIcon size={30} aria-hidden="true" /><span>No image parsed</span></div>
                   )}
                   <label className="image-upload-button">
-                    <UploadSimple size={17} aria-hidden="true" />
+                    <UploadSimpleIcon size={17} aria-hidden="true" />
                     {draft.image ? "Replace image" : "Upload image"}
                     <input type="file" accept="image/*" onChange={uploadImage} />
                   </label>
@@ -428,9 +377,9 @@ export function ItemModal({
               </div>
             </div>
             <div className="modal-actions">
-              {!editing && <button className="button button-quiet" type="button" onClick={() => setStep("source")}><ArrowLeft size={18} aria-hidden="true" /> Back</button>}
-              <button className="button button-primary" type="submit"><Check size={18} weight="bold" aria-hidden="true" /> {editing ? "Save changes" : "Add item"}</button>
-              {editing && <button className="button button-danger" type="button" onClick={() => onDelete(draft.id)}><Trash size={18} aria-hidden="true" /> Delete item</button>}
+              {!editing && <button className="button button-quiet" type="button" onClick={() => setStep("source")}><ArrowLeftIcon size={18} aria-hidden="true" /> Back</button>}
+              <button className="button button-primary" type="submit"><CheckIcon size={18} weight="bold" aria-hidden="true" /> {editing ? "Save changes" : "Add item"}</button>
+              {editing && <button className="button button-danger" type="button" onClick={() => onDelete(draft.id)}><TrashIcon size={18} aria-hidden="true" /> Delete item</button>}
             </div>
           </form>
         )}
@@ -502,7 +451,7 @@ function RegistryModal({
   return (
     <div className="modal-backdrop" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
       <section className="modal registry-modal" role="dialog" aria-modal="true" aria-labelledby="registry-modal-title">
-        <IconButton label="Close" onClick={onClose}><X size={21} aria-hidden="true" /></IconButton>
+        <IconButton label="Close" onClick={onClose}><XIcon size={21} aria-hidden="true" /></IconButton>
         <form className="modal-content" onSubmit={submit}>
           <p className="eyebrow">{editing ? "Wishlist settings" : "A fresh collection"}</p>
           <h2 id="registry-modal-title">{editing ? "Edit wishlist" : "New wishlist"}</h2>
@@ -511,13 +460,13 @@ function RegistryModal({
           {editing && (
             <div className="registry-image-editor">
               <div className="registry-image-preview">
-                {image ? <img src={image} alt="Wishlist cover preview" /> : <Package size={32} aria-hidden="true" />}
+                {image ? <img src={image} alt="Wishlist cover preview" /> : <PackageIcon size={32} aria-hidden="true" />}
               </div>
               <div>
                 <strong>Home image</strong>
                 <span>Shown on your My Wishlists page.</span>
                 <label className="button button-secondary registry-upload">
-                  <UploadSimple size={17} aria-hidden="true" /> {image ? "Replace image" : "Upload image"}
+                  <UploadSimpleIcon size={17} aria-hidden="true" /> {image ? "Replace image" : "Upload image"}
                   <input type="file" accept="image/*" onChange={uploadImage} />
                 </label>
               </div>
@@ -539,12 +488,12 @@ function RegistryModal({
             <legend>Who can see this list?</legend>
             <label className={visibility === "private" ? "selected" : ""}>
               <input type="radio" name="visibility" value="private" checked={visibility === "private"} onChange={() => setVisibility("private")} />
-              <LockKey size={20} weight="fill" aria-hidden="true" />
+              <LockKeyIcon size={20} weight="fill" aria-hidden="true" />
               <span><strong>Private</strong><small>Only people with your link can view it.</small></span>
             </label>
             <label className={visibility === "public" ? "selected" : ""}>
               <input type="radio" name="visibility" value="public" checked={visibility === "public"} onChange={() => setVisibility("public")} />
-              <Globe size={20} weight="fill" aria-hidden="true" />
+              <GlobeIcon size={20} weight="fill" aria-hidden="true" />
               <span><strong>Public</strong><small>Anyone with access to your profile can view it.</small></span>
             </label>
           </fieldset>
@@ -557,8 +506,8 @@ function RegistryModal({
           ) : (
             <div className="modal-actions registry-modal-actions">
               <button className="button button-quiet" type="button" onClick={onClose}>Cancel</button>
-              <button className="button button-primary" type="submit"><Check size={18} weight="bold" aria-hidden="true" /> {editing ? "Save changes" : "Create list"}</button>
-              {editing && <button className="button button-danger" type="button" onClick={() => setConfirmDelete(true)}><Trash size={18} aria-hidden="true" /> Delete wishlist</button>}
+              <button className="button button-primary" type="submit"><CheckIcon size={18} weight="bold" aria-hidden="true" /> {editing ? "Save changes" : "Create list"}</button>
+              {editing && <button className="button button-danger" type="button" onClick={() => setConfirmDelete(true)}><TrashIcon size={18} aria-hidden="true" /> Delete wishlist</button>}
             </div>
           )}
         </form>
@@ -579,20 +528,20 @@ function ShareModal({ open, registry, giftActivityVisible, onVisibilityChange, o
   return (
     <div className="modal-backdrop" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
       <section className="modal share-modal" role="dialog" aria-modal="true" aria-labelledby="share-title">
-        <IconButton label="Close" onClick={onClose}><X size={21} aria-hidden="true" /></IconButton>
+        <IconButton label="Close" onClick={onClose}><XIcon size={21} aria-hidden="true" /></IconButton>
         <div className="modal-content">
-          <span className="modal-icon"><LockKey size={25} weight="fill" aria-hidden="true" /></span>
+          <span className="modal-icon"><LockKeyIcon size={25} weight="fill" aria-hidden="true" /></span>
           <p className="eyebrow">{registry.visibility === "private" ? "Private link" : "Public wishlist"}</p>
           <h2 id="share-title">Share your wishlist</h2>
           <p className="modal-intro">{registry.visibility === "private" ? `Only people with this private link can see your ${registry.name} wishlist.` : `Anyone with this link can see your ${registry.name} wishlist.`}</p>
-          <div className="share-link-row"><span>{shareUrl}</span><button type="button" onClick={copy}>{copied ? <Check size={18} /> : <Copy size={18} />} {copied ? "Copied" : "Copy"}</button></div>
+          <div className="share-link-row"><span>{shareUrl}</span><button type="button" onClick={copy}>{copied ? <CheckIcon size={18} /> : <CopyIcon size={18} />} {copied ? "Copied" : "Copy"}</button></div>
           <div className="visibility-setting">
             <div><strong>Show gift activity to me</strong><span>{giftActivityVisible ? "You’ll see reservations and purchases." : "Reservations and purchases stay a surprise."}</span></div>
             <Toggle checked={giftActivityVisible} onChange={onVisibilityChange} label="Show gift activity to owner" />
           </div>
           <div className="modal-actions">
             <button className="button button-quiet" type="button" onClick={onClose}>Done</button>
-            <button className="button button-primary" type="button" onClick={onPreview}><Eye size={18} aria-hidden="true" /> Preview shared view</button>
+            <button className="button button-primary" type="button" onClick={onPreview}><EyeIcon size={18} aria-hidden="true" /> Preview shared view</button>
           </div>
         </div>
       </section>
@@ -614,7 +563,7 @@ function WishlistHome({ registries, onOpenRegistry, onNewList }: { registries: W
           <p>Keep every thoughtful find organized, easy to revisit, and ready to share when the time feels right.</p>
         </div>
         <button className="button button-primary home-new-list" type="button" onClick={onNewList}>
-          <Plus size={19} weight="bold" aria-hidden="true" /> New list
+          <PlusIcon size={19} weight="bold" aria-hidden="true" /> New list
         </button>
       </section>
       <section className="wishlist-library page-frame" aria-label="Saved wishlists">
@@ -627,16 +576,16 @@ function WishlistHome({ registries, onOpenRegistry, onNewList }: { registries: W
         <div className="wishlist-collection">
           {registries.length ? registries.map((registry) => (
             <button key={registry.id} className="wishlist-tile" type="button" onClick={() => onOpenRegistry(registry.id)} aria-label={`Open ${registry.name} wishlist with ${registry.items.length} ${registry.items.length === 1 ? "item" : "items"}`}>
-              <span className="wishlist-cover">{registry.image ? <img src={registry.image} alt="" /> : <span className="wishlist-cover-empty"><Gift size={34} aria-hidden="true" /><span>Add a home image in list settings</span></span>}</span>
+              <span className="wishlist-cover">{registry.image ? <img src={registry.image} alt="" /> : <span className="wishlist-cover-empty"><GiftIcon size={34} aria-hidden="true" /><span>Add a home image in list settings</span></span>}</span>
               <span className="wishlist-tile-body">
-                <span className="wishlist-tile-meta"><span>{registry.visibility === "private" ? <LockKey size={14} weight="fill" aria-hidden="true" /> : <Globe size={14} weight="fill" aria-hidden="true" />} {registry.visibility === "private" ? "Private" : "Public"}</span><ArrowRight size={20} aria-hidden="true" /></span>
+                <span className="wishlist-tile-meta"><span>{registry.visibility === "private" ? <LockKeyIcon size={14} weight="fill" aria-hidden="true" /> : <GlobeIcon size={14} weight="fill" aria-hidden="true" />} {registry.visibility === "private" ? "Private" : "Public"}</span><ArrowRightIcon size={20} aria-hidden="true" /></span>
                 <strong>{registry.name}</strong>
                 {registry.description && <span className="wishlist-tile-description">{registry.description}</span>}
                 <small>{registry.items.length} {registry.items.length === 1 ? "item" : "items"} · Updated today</small>
               </span>
             </button>
           )) : (
-            <div className="empty-state home-empty-state"><span><Gift size={28} aria-hidden="true" /></span><h2>Your first list starts here</h2><p>Create a wishlist for anything you’re collecting or planning.</p><button className="button button-primary" type="button" onClick={onNewList}><Plus size={18} aria-hidden="true" /> New list</button></div>
+            <div className="empty-state home-empty-state"><span><GiftIcon size={28} aria-hidden="true" /></span><h2>Your first list starts here</h2><p>Create a wishlist for anything you’re collecting or planning.</p><button className="button button-primary" type="button" onClick={onNewList}><PlusIcon size={18} aria-hidden="true" /> New list</button></div>
           )}
         </div>
       </section>
@@ -646,8 +595,8 @@ function WishlistHome({ registries, onOpenRegistry, onNewList }: { registries: W
 
 export function App() {
   const [screen, setScreen] = useState<Screen>("owner");
-  const [registries, setRegistries] = useState<WishlistRegistry[]>([initialRegistry]);
-  const [selectedRegistryId, setSelectedRegistryId] = useState(initialRegistry.id);
+  const [registries, setRegistries] = useState<WishlistRegistry[]>([testRegistry]);
+  const [selectedRegistryId, setSelectedRegistryId] = useState(testRegistry.id);
   const [giftActivityVisible, setGiftActivityVisible] = useState(false);
   const [itemModalOpen, setItemModalOpen] = useState(false);
   const [registryModalOpen, setRegistryModalOpen] = useState(false);
@@ -657,7 +606,7 @@ export function App() {
   const [editFocus, setEditFocus] = useState<"color" | "size" | "quantity" | null>(null);
   const [toast, setToast] = useState("");
 
-  const currentRegistry = useMemo(() => registries.find((registry) => registry.id === selectedRegistryId) ?? registries[0] ?? initialRegistry, [registries, selectedRegistryId]);
+  const currentRegistry = useMemo(() => registries.find((registry) => registry.id === selectedRegistryId) ?? registries[0] ?? testRegistry, [registries, selectedRegistryId]);
   const items = currentRegistry.items;
   const activeItems = useMemo(() => items.filter((item) => item.status !== "archived"), [items]);
   const sharedItems = useMemo(() => items.filter((item) => item.status !== "archived"), [items]);
@@ -725,14 +674,14 @@ export function App() {
           <section className="registry-hero page-frame" id="top">
             <div className="registry-title">
               <button className="registry-back-button" type="button" onClick={showHome} aria-label="Back to My wishlists" title="Back to My wishlists">
-                <ArrowLeft size={22} aria-hidden="true" />
+                <ArrowLeftIcon size={22} aria-hidden="true" />
               </button>
               <h1>{currentRegistry.name}</h1>
             </div>
-            <button className="button button-quiet registry-edit-action" type="button" onClick={openEditRegistry}><PencilSimple size={17} aria-hidden="true" /> Edit list</button>
+            <button className="button button-quiet registry-edit-action" type="button" onClick={openEditRegistry}><PencilSimpleIcon size={17} aria-hidden="true" /> Edit list</button>
           </section>
           <section className="owner-toolbar page-frame" aria-label="Registry settings">
-            <div className="privacy-note">{currentRegistry.visibility === "private" ? <LockKey size={19} weight="fill" aria-hidden="true" /> : <Globe size={19} weight="fill" aria-hidden="true" />}<div><strong>{currentRegistry.visibility === "private" ? "Private" : "Public"} wishlist</strong><span>{currentRegistry.description || (currentRegistry.visibility === "private" ? "Only people with your link can view it." : "Anyone with access to your profile can view it.")}</span></div></div>
+            <div className="privacy-note">{currentRegistry.visibility === "private" ? <LockKeyIcon size={19} weight="fill" aria-hidden="true" /> : <GlobeIcon size={19} weight="fill" aria-hidden="true" />}<div><strong>{currentRegistry.visibility === "private" ? "Private" : "Public"} wishlist</strong><span>{currentRegistry.description || (currentRegistry.visibility === "private" ? "Only people with your link can view it." : "Anyone with access to your profile can view it.")}</span></div></div>
             <div className="gift-toggle-copy"><div><strong>{giftActivityVisible ? "Gift activity visible" : "Keep gifts a surprise"}</strong><span>{giftActivityVisible ? "You can see claim status." : "Claim status stays hidden from you."}</span></div><Toggle checked={giftActivityVisible} onChange={setGiftActivityVisible} label="Show gift activity" /></div>
           </section>
           <section className="registry-content page-frame" aria-live="polite">
@@ -742,8 +691,8 @@ export function App() {
                 <div className="section-title-line"><h2>Your items</h2><span>{activeItems.length} {activeItems.length === 1 ? "item" : "items"}</span></div>
               </div>
               <div className="registry-actions">
-                <button className="button button-secondary" type="button" onClick={() => setShareOpen(true)}><ShareNetwork size={16} aria-hidden="true" /> Share</button>
-                <button className="button button-primary" type="button" onClick={openAdd}><Plus size={16} weight="bold" aria-hidden="true" /> New item</button>
+                <button className="button button-secondary" type="button" onClick={() => setShareOpen(true)}><ShareNetworkIcon size={16} aria-hidden="true" /> Share</button>
+                <button className="button button-primary" type="button" onClick={openAdd}><PlusIcon size={16} weight="bold" aria-hidden="true" /> New item</button>
               </div>
             </div>
             {items.length ? (
@@ -751,25 +700,25 @@ export function App() {
                 {items.map((item) => <OwnerCard key={item.id} item={item} giftActivityVisible={giftActivityVisible} onEdit={() => openEdit(item)} onQuickEdit={(field) => openEdit(item, field)} />)}
               </div>
             ) : (
-              <div className="empty-state"><span><Gift size={28} aria-hidden="true" /></span><h2>Nothing saved yet</h2><p>Add the first item you’ve been thinking about.</p><button className="button button-primary" type="button" onClick={openAdd}><Plus size={18} /> Add an item</button></div>
+              <div className="empty-state"><span><GiftIcon size={28} aria-hidden="true" /></span><h2>Nothing saved yet</h2><p>Add the first item you’ve been thinking about.</p><button className="button button-primary" type="button" onClick={openAdd}><PlusIcon size={18} /> Add an item</button></div>
             )}
           </section>
         </main>
       ) : (
         <main className="shared-view">
-          <header className="shared-header page-frame"><button className="button button-quiet" type="button" onClick={() => setScreen("owner")}><ArrowLeft size={18} aria-hidden="true" /> Back to owner view</button><span><LockKey size={16} weight="fill" aria-hidden="true" /> Private shared link</span></header>
-          <section className="shared-hero page-frame"><span className="gift-mark"><Gift size={29} weight="fill" aria-hidden="true" /></span><p className="eyebrow">Katlyn’s {currentRegistry.name} wishlist</p><h1>{currentRegistry.name}</h1><p>{currentRegistry.description || "Thanks for thinking of me. Please reserve an item before purchasing so no one else picks the same gift."}</p></section>
+          <header className="shared-header page-frame"><button className="button button-quiet" type="button" onClick={() => setScreen("owner")}><ArrowLeftIcon size={18} aria-hidden="true" /> Back to owner view</button><span><LockKeyIcon size={16} weight="fill" aria-hidden="true" /> Private shared link</span></header>
+          <section className="shared-hero page-frame"><span className="gift-mark"><GiftIcon size={29} weight="fill" aria-hidden="true" /></span><p className="eyebrow">Katlyn’s {currentRegistry.name} wishlist</p><h1>{currentRegistry.name}</h1><p>{currentRegistry.description || "Thanks for thinking of me. Please reserve an item before purchasing so no one else picks the same gift."}</p></section>
           <section className="shared-content page-frame">
             <div className="section-heading"><div><p className="eyebrow">Choose something special</p><h2>{sharedItems.length} {sharedItems.length === 1 ? "wish" : "wishes"}</h2></div><span>Variant details included</span></div>
             {sharedItems.length ? <div className="shared-grid">{sharedItems.map((item) => <SharedCard key={item.id} item={item} onReserve={() => { updateStatus(item.id, "reserved"); flash("Reserved for you. No one else can claim it."); }} onPurchase={() => { updateStatus(item.id, "purchased"); flash("Marked as purchased. Thank you!"); }} onRelease={() => updateStatus(item.id, "available")} />)}</div> : <div className="empty-state"><h2>No items available</h2><p>This wishlist doesn’t have any active items right now.</p></div>}
           </section>
-          <footer className="shared-footer page-frame"><LockKey size={16} weight="fill" aria-hidden="true" /> This wishlist is private. Please don’t forward the link without asking.</footer>
+          <footer className="shared-footer page-frame"><LockKeyIcon size={16} weight="fill" aria-hidden="true" /> This wishlist is private. Please don’t forward the link without asking.</footer>
         </main>
       )}
       <ItemModal open={itemModalOpen} initialItem={editingItem} editing={Boolean(editingItem)} focusField={editFocus} onClose={() => { setItemModalOpen(false); setEditingItem(null); setEditFocus(null); }} onSave={saveItem} onDelete={deleteItem} />
       <RegistryModal open={registryModalOpen} registry={editingRegistry} onClose={() => { setRegistryModalOpen(false); setEditingRegistry(null); }} onSave={saveRegistry} onDelete={deleteRegistry} />
       <ShareModal open={shareOpen} registry={currentRegistry} giftActivityVisible={giftActivityVisible} onVisibilityChange={setGiftActivityVisible} onClose={() => setShareOpen(false)} onPreview={showShared} />
-      {toast && <div className="toast" role="status"><CheckCircle size={20} weight="fill" aria-hidden="true" />{toast}</div>}
+      {toast && <div className="toast" role="status"><CheckCircleIcon size={20} weight="fill" aria-hidden="true" />{toast}</div>}
     </div>
   );
 }

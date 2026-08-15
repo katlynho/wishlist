@@ -6,6 +6,37 @@ export type ImportJobStatus = "pending" | "processing" | "succeeded" | "failed";
 export type NeedType = "Want" | "Need";
 export type Priority = "High" | "Medium" | "Low";
 
+export type ItemStatus = "available" | "reserved" | "purchased" | "unavailable" | "archived";
+export type Screen = "home" | "owner" | "shared";
+export type AddStep = "source" | "details";
+export type AddMode = "url" | "manual";
+
+export type WishlistItem = {
+  id: string;
+  title: string;
+  image: string;
+  retailer: string;
+  price: string;
+  url: string;
+  size: string;
+  color: string;
+  quantity: number;
+  category: string;
+  needType: string;
+  priority: string;
+  notes: string;
+  status: ItemStatus;
+};
+
+export type WishlistRegistry = {
+  id: string;
+  name: string;
+  description: string;
+  visibility: RegistryVisibility;
+  image: string;
+  items: WishlistItem[];
+};
+
 export type DesiredVariant = {
   size?: string;
   color?: string;
