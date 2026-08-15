@@ -2,6 +2,8 @@
 
 ## Milestone 1: Documentation And Product Frame
 
+Status: Completed
+
 Goal: establish shared product and engineering boundaries before implementation.
 
 Deliverables:
@@ -24,6 +26,7 @@ Goal: validate the core owner and gift-giver experience with realistic local dat
 Deliverables:
 
 - Responsive owner registry screen.
+- Create list screen
 - Add-item form with URL and manual entry paths.
 - Editable fields for title, image, retailer, price snapshot, URL, size, color, model, quantity, category, need type, priority, and notes.
 - Registry item cards with available, reserved, purchased, unavailable, and archived visual states.
@@ -39,6 +42,8 @@ Tests:
 
 ## Milestone 3: App Foundation
 
+Status: Completed
+
 Goal: prepare a production-capable app shell without expanding product scope.
 
 Deliverables:
@@ -53,6 +58,12 @@ Tests:
 - Unit tests for display status derivation.
 - Unit tests for claim quantity calculations.
 - Component tests for owner and shared projections.
+
+Implementation notes:
+
+- Domain entities and product-rule calculations live under `src/domain`.
+- The asynchronous `WishlistRepository` interface and in-memory implementation live under `src/data` and form the replacement boundary for Milestone 4 APIs.
+- Vitest and Testing Library cover domain calculations, projection privacy, mock repository behavior, item cards, item editing, shared views, and claim actions.
 
 ## Milestone 4: Backend Skeleton
 

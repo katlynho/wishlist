@@ -6,7 +6,7 @@ The first version should focus on the core loop: save an item, clarify the desir
 
 ## Current Status
 
-This repository currently contains project planning documentation only. Implementation should stay within the milestone boundaries in `docs/IMPLEMENTATION_PLAN.md`.
+Milestone 3 is complete. The responsive prototype now sits on an explicit TypeScript domain foundation with typed registry, item, variant, snapshot, sharing, claim, and import-job models; isolated status and quantity rules; sanitized owner/shared projections; a replaceable asynchronous mock repository; and unit/component coverage.
 
 ## Documentation
 
@@ -17,15 +17,23 @@ This repository currently contains project planning documentation only. Implemen
 
 ## Setup
 
-No runtime setup is required yet.
+Requires a current Node.js release and npm.
 
-When implementation begins, add stack-specific setup instructions here, including:
+```bash
+npm install
+npm run dev
+```
 
-- Required language/runtime versions.
-- Dependency installation command.
-- Local development command.
-- Test command.
-- Environment variables.
+Useful verification commands:
+
+```bash
+npm run typecheck
+npm test
+npm run build
+npm run test:sites
+```
+
+The prototype uses local data only and does not require environment variables. Product rules live in `src/domain`, mock persistence lives in `src/data`, and UI component coverage lives in `tests/components`.
 
 ## Scope Reminder
 
